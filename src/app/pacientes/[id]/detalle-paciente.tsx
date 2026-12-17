@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
@@ -14,10 +14,13 @@ import { RichTextEditor } from '@/components/RichTextEditor';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { HistoriaClinicaTab } from '@/components/HistoriaClinicaTab';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import type { TipoPaciente } from '@/lib/schemas';
 
 interface Paciente {
   id: string;
   nombreCompleto: string;
+  tipoPaciente: TipoPaciente;
   fechaNacimiento: Date | string | null;
   lugarNacimiento: string | null;
   lugarResidencia: string | null;
@@ -42,8 +45,11 @@ interface Paciente {
     createdAt: Date | string;
   }>;
   anamnesis: {
+    antecedentesMedicos: string | null;
     antecedentesPropios: string | null;
     antecedentesFamiliares: string | null;
+    observacionPadresPrimeraConsulta: string | null;
+    primeraConsultaMenor: string | null;
     genogramaPath: string | null;
     historiaVital: unknown;
   } | null;
@@ -67,6 +73,8 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
   const [citaError, setCitaError] = useState<string | null>(null);
   const [isCitaSaving, setIsCitaSaving] = useState(false);
   const [deleteCitaConfirm, setDeleteCitaConfirm] = useState<string | null>(null);
+  const [deleteCitaError, setDeleteCitaError] = useState<string | null>(null);
+  const [ahora, setAhora] = useState<number | null>(null);
   const [isEditingPatient, setIsEditingPatient] = useState(false);
   const [isPatientSaving, setIsPatientSaving] = useState(false);
   const [patientEditError, setPatientEditError] = useState<string | null>(null);
@@ -76,6 +84,18 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
     resolver: zodResolver(pacienteSchema),
     mode: 'onChange',
   });
+  const tipoPacienteEditado = useWatch({
+    control: patientEditForm.control,
+    name: 'tipoPaciente',
+  });
+  const esMenor = tipoPacienteEditado === 'NINO' || tipoPacienteEditado === 'ADOLESCENTE';
+
+  useEffect(() => {
+    const actualizarAhora = () => setAhora(Date.now());
+    actualizarAhora();
+    const intervalId = window.setInterval(actualizarAhora, 15_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const editForm = useForm<SesionFormData>({
     resolver: zodResolver(sesionSchema),
@@ -140,6 +160,19 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
     return format(d, "dd/MM/yyyy 'a las' HH:mm", { locale: es });
   }
 
+  const citasConTimestamp = paciente.citas.map((cita) => ({
+    cita,
+    timestamp: (typeof cita.fechaCita === 'string' ? parseISO(cita.fechaCita) : cita.fechaCita).getTime(),
+  }));
+  const citasFuturas = citasConTimestamp
+    .filter(({ timestamp }) => ahora === null || timestamp >= ahora)
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .map(({ cita }) => cita);
+  const citasAnteriores = citasConTimestamp
+    .filter(({ timestamp }) => ahora !== null && timestamp < ahora)
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .map(({ cita }) => cita);
+
   function redirectIfSessionExpired(error: string): boolean {
     if (error === 'Sesión expirada. Inicie sesión nuevamente.') {
       router.replace('/login?expired=1');
@@ -169,6 +202,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
     setIsEditingPatient(true);
     setPatientEditError(null);
     patientEditForm.reset({
+      tipoPaciente: paciente.tipoPaciente,
       nombreCompleto: paciente.nombreCompleto,
       fechaNacimiento: paciente.fechaNacimiento
         ? (typeof paciente.fechaNacimiento === 'string' ? parseISO(paciente.fechaNacimiento) : paciente.fechaNacimiento).toISOString().split('T')[0]
@@ -218,7 +252,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
     const fecha = typeof cita.fechaCita === 'string' ? parseISO(cita.fechaCita) : cita.fechaCita;
     citaForm.reset({
       pacienteId: paciente.id,
-      fechaCita: fecha.toISOString().slice(0, 16),
+      fechaCita: format(fecha, "yyyy-MM-dd'T'HH:mm"),
     });
     setShowCitaModal(true);
   }
@@ -226,9 +260,10 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
   async function handleCitaSubmit(data: CitaFormData) {
     setIsCitaSaving(true);
     setCitaError(null);
+    const dataConFechaUtc = { ...data, fechaCita: new Date(data.fechaCita).toISOString() };
     const result = editingCita
-      ? await actualizarCita({ ...data, id: editingCita.id })
-      : await agregarCita(data);
+      ? await actualizarCita({ ...dataConFechaUtc, id: editingCita.id })
+      : await agregarCita(dataConFechaUtc);
 
     if (result.success) {
       setShowCitaModal(false);
@@ -243,14 +278,14 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
 
   async function handleDeleteCita() {
     if (!deleteCitaConfirm) return;
+    setDeleteCitaError(null);
     const result = await eliminarCita(deleteCitaConfirm);
     if (result.success) {
       setDeleteCitaConfirm(null);
       router.refresh();
     } else {
       if (redirectIfSessionExpired(result.error)) return;
-      setCitaError(result.error);
-      setDeleteCitaConfirm(null);
+      setDeleteCitaError(result.error);
     }
   }
 
@@ -339,6 +374,9 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
               {paciente.nombreCompleto}
             </h1>
             <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-text-secondary">
+              <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-black dark:bg-brand-900/30 dark:text-brand-300">
+                {paciente.tipoPaciente === 'NINO' ? 'Niño' : paciente.tipoPaciente === 'ADOLESCENTE' ? 'Adolescente' : 'Adulto'}
+              </span>
               <span className="flex items-center gap-1">
                 <Clock className="h-4 w-4" aria-hidden="true" />
                 {calcularEdad(fechaNacimiento) !== null ? `${calcularEdad(fechaNacimiento)} años` : 'Edad no registrada'}
@@ -372,6 +410,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <ThemeToggle />
             <button type="button" onClick={startEditingPatient} className="btn-secondary btn-sm">
               <Edit className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Editar</span>
@@ -469,7 +508,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                   </div>
                 </div>
               )}
-              {paciente.nombrePadre && (
+              {paciente.tipoPaciente !== 'ADULTO' && paciente.nombrePadre && (
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-brand-50 dark:bg-brand-900/30 flex items-center justify-center" aria-hidden="true">
                     <User className="h-4 w-4 text-brand-600 dark:text-brand-400" />
@@ -480,7 +519,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                   </div>
                 </div>
               )}
-              {paciente.nombreMadre && (
+              {paciente.tipoPaciente !== 'ADULTO' && paciente.nombreMadre && (
                 <div className="flex items-start gap-3">
                   <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-brand-50 dark:bg-brand-900/30 flex items-center justify-center" aria-hidden="true">
                     <User className="h-4 w-4 text-brand-600 dark:text-brand-400" />
@@ -574,39 +613,69 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
           </section>
 
           <section className="card p-5 border-border-success-border/50 bg-success-bg/30" aria-labelledby="next-appointment-heading">
-              <h2 id="next-appointment-heading" className="text-sm font-semibold text-success-text uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Calendar className="h-4 w-4" aria-hidden="true" />
-                Próxima cita
-              </h2>
-              {paciente.citas.length === 0 ? (
-                <p className="text-text-secondary">No hay próxima cita</p>
-              ) : (
-                <div className="space-y-2">
-                  {paciente.citas.map((cita) => (
-                    <div key={cita.id} className="flex items-start justify-between gap-3 rounded-lg bg-white/60 dark:bg-black/10 p-3">
+            <h2 id="next-appointment-heading" className="text-sm font-semibold text-success-text uppercase tracking-wider mb-3 flex items-center gap-2">
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              Próxima cita
+            </h2>
+            {citasFuturas.length === 0 ? (
+              <p className="text-sm text-text-secondary">No hay próxima cita programada</p>
+            ) : (
+              <div className="space-y-2">
+                {citasFuturas.map((cita) => (
+                  <div key={cita.id} className="flex items-start justify-between gap-3 rounded-lg bg-bg-secondary/60 dark:bg-bg-tertiary/60 p-3">
                       <div className="text-success-text min-w-0">
                         <p className="font-medium">{formatearFechaHora(cita.fechaCita)}</p>
                         <p className="text-sm opacity-80 mt-1">
                           {format(typeof cita.fechaCita === 'string' ? parseISO(cita.fechaCita) : cita.fechaCita, "EEEE", { locale: es })}
                         </p>
-                      </div>
+                  </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <button type="button" onClick={() => openEditCita(cita)} className="btn-ghost btn-sm text-success-text" aria-label="Reprogramar cita">
                           <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={() => setDeleteCitaConfirm(cita.id)} className="btn-ghost btn-sm text-error-text" aria-label="Eliminar cita">
+                        <button type="button" onClick={() => { setDeleteCitaError(null); setDeleteCitaConfirm(cita.id); }} className="btn-ghost btn-sm text-error-text" aria-label="Eliminar cita">
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-              <button type="button" onClick={openNewCita} className="btn-secondary w-full mt-3 gap-2">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Agregar cita
-              </button>
+                ))}
+              </div>
+            )}
+            <button type="button" onClick={openNewCita} className="btn-secondary w-full mt-3 gap-2">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Agregar cita
+            </button>
           </section>
+
+          <details className="card p-5">
+            <summary className="cursor-pointer text-sm font-semibold text-text-secondary uppercase tracking-wider">
+              CITAS ANTERIORES ({citasAnteriores.length})
+            </summary>
+            <div className="mt-4 space-y-2">
+              {citasAnteriores.length === 0 ? (
+                <p className="text-sm text-text-muted">Sin citas anteriores</p>
+              ) : (
+                citasAnteriores.map((cita) => (
+                  <div key={cita.id} className="flex items-start justify-between gap-3 rounded-lg bg-bg-secondary p-3">
+                    <div className="min-w-0 text-text-secondary">
+                      <p className="font-medium text-text-primary">{formatearFechaHora(cita.fechaCita)}</p>
+                      <p className="mt-1 text-sm">
+                        {format(typeof cita.fechaCita === 'string' ? parseISO(cita.fechaCita) : cita.fechaCita, 'EEEE', { locale: es })}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setDeleteCitaError(null); setDeleteCitaConfirm(cita.id); }}
+                      className="btn-ghost btn-sm text-error-text"
+                      aria-label={`Eliminar cita del ${formatearFechaHora(cita.fechaCita)}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </details>
 
           <section className="card p-5" aria-labelledby="actions-heading">
             <h2 id="actions-heading" className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">
@@ -673,6 +742,14 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                     {patientEditForm.formState.errors.fechaNacimiento && <p className="field-error">{patientEditForm.formState.errors.fechaNacimiento.message}</p>}
                   </div>
                 </div>
+                <div className="form-group">
+                  <label htmlFor="edit-tipoPaciente" className="label">Tipo de paciente</label>
+                  <select {...patientEditForm.register('tipoPaciente')} id="edit-tipoPaciente" className="input" disabled={isPatientSaving}>
+                    <option value="ADULTO">Adulto</option>
+                    <option value="ADOLESCENTE">Adolescente</option>
+                    <option value="NINO">Niño</option>
+                  </select>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="form-group">
                     <label htmlFor="edit-telefono" className="label">Teléfono</label>
@@ -704,7 +781,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                     </select>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {esMenor && <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="form-group">
                     <label htmlFor="edit-nombrePadre" className="label">Nombre del padre</label>
                     <input {...patientEditForm.register('nombrePadre')} id="edit-nombrePadre" className="input" disabled={isPatientSaving} />
@@ -713,7 +790,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                     <label htmlFor="edit-nombreMadre" className="label">Nombre de la madre</label>
                     <input {...patientEditForm.register('nombreMadre')} id="edit-nombreMadre" className="input" disabled={isPatientSaving} />
                   </div>
-                </div>
+                </div>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="form-group">
                     <label htmlFor="edit-lugarNacimiento" className="label">Lugar de nacimiento</label>
@@ -812,7 +889,13 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
             </form>
           </section>
           ) : (
-            <HistoriaClinicaTab pacienteId={paciente.id} anamnesis={paciente.anamnesis} />
+            <HistoriaClinicaTab
+              pacienteId={paciente.id}
+              tipoPaciente={paciente.tipoPaciente}
+              nombrePadre={paciente.nombrePadre}
+              nombreMadre={paciente.nombreMadre}
+              anamnesis={paciente.anamnesis}
+            />
           )}
 
           {!isEditingPatient && activeTab === 'evoluciones' && (
@@ -880,7 +963,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                         className="accordion-content border-t border-border-subtle bg-bg-primary/50"
                       >
                         <div className="p-5">
-                          <div className="prose prose-sm max-w-none text-text-secondary font-sans leading-relaxed">
+                          <div className="prose prose-sm dark:prose-invert max-w-none text-text-secondary font-sans leading-relaxed">
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
                               {sesion.notasClinicas}
                             </ReactMarkdown>
@@ -961,7 +1044,7 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
                   {...citaForm.register('fechaCita')}
                   id="fechaCita"
                   type="datetime-local"
-                  min={new Date().toISOString().slice(0, 16)}
+                  min={ahora === null ? undefined : format(new Date(ahora), "yyyy-MM-dd'T'HH:mm")}
                   className="input"
                   disabled={isCitaSaving}
                 />
@@ -986,8 +1069,11 @@ export function DetallePaciente({ paciente }: DetallePacienteProps) {
           <div className="card p-6 max-w-md w-full">
             <h2 id="delete-cita-title" className="text-lg font-semibold text-text-primary mb-3">Eliminar cita</h2>
             <p className="text-text-secondary mb-6">¿Estás seguro de que querés eliminar esta cita? Esta acción no se puede deshacer.</p>
+            {deleteCitaError && (
+              <p className="mb-4 rounded-lg bg-error-bg p-3 text-sm text-error-text" role="alert">{deleteCitaError}</p>
+            )}
             <div className="flex gap-3">
-              <button type="button" className="btn-secondary flex-1" onClick={() => setDeleteCitaConfirm(null)}>Cancelar</button>
+              <button type="button" className="btn-secondary flex-1" onClick={() => { setDeleteCitaConfirm(null); setDeleteCitaError(null); }}>Cancelar</button>
               <button type="button" className="btn-destructive flex-1" onClick={handleDeleteCita}>Eliminar</button>
             </div>
           </div>

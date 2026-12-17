@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 import typography from '@tailwindcss/typography';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -10,6 +11,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        bg: {
+          primary: 'var(--color-bg-primary)',
+          secondary: 'var(--color-bg-secondary)',
+          tertiary: 'var(--color-bg-tertiary)',
+          inverse: 'var(--color-bg-inverse)',
+        },
+        border: {
+          subtle: 'var(--color-border-subtle)',
+          default: 'var(--color-border-default)',
+          focus: 'var(--color-border-focus)',
+          inverse: 'var(--color-border-inverse)',
+          'success-border': 'var(--color-success-border)',
+          'warning-border': 'var(--color-warning-border)',
+          'error-border': 'var(--color-error-border)',
+          'info-border': 'var(--color-info-border)',
+        },
+        text: {
+          primary: 'var(--color-text-primary)',
+          secondary: 'var(--color-text-secondary)',
+          muted: 'var(--color-text-muted)',
+          inverse: 'var(--color-text-inverse)',
+        },
         // Brand colors (indigo + violet)
         brand: {
           50: '#eef2ff',

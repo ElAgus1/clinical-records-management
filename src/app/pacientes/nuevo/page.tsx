@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Loader2, X, AlertCircle, User, Calendar, Phone, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { crearPaciente } from '@/app/actions';
 import { pacienteSchema, type PacienteFormData } from '@/lib/schemas';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function NuevoPacientePage() {
   const router = useRouter();
@@ -18,11 +19,14 @@ export default function NuevoPacientePage() {
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors },
   } = useForm<PacienteFormData>({
     resolver: zodResolver(pacienteSchema),
     mode: 'onChange',
     defaultValues: {
+      tipoPaciente: 'ADULTO',
       nombreCompleto: '',
       fechaNacimiento: '',
       lugarNacimiento: '',
@@ -31,6 +35,8 @@ export default function NuevoPacientePage() {
       religion: '',
       telefono: '',
       motivoConsulta: '',
+      observacionPadresPrimeraConsulta: '',
+      primeraConsultaMenor: '',
       nombrePadre: '',
       nombreMadre: '',
       estadoCivil: '',
@@ -38,6 +44,8 @@ export default function NuevoPacientePage() {
     },
   });
 
+  const tipoPaciente = useWatch({ control, name: 'tipoPaciente' });
+  const esMenor = tipoPaciente === 'NINO' || tipoPaciente === 'ADOLESCENTE';
   const today = new Date().toISOString().split('T')[0];
 
   function validateField(name: string, value: string): string | null {
@@ -124,18 +132,21 @@ export default function NuevoPacientePage() {
       </a>
 
       <header className="border-b border-border-subtle bg-bg-secondary px-4 py-3 sm:px-6">
-        <div className="max-w-2xl mx-auto flex items-center gap-4">
-          <Link
-            href="/pacientes"
-            className="btn-ghost btn-icon p-1.5"
-            aria-label="Volver a pacientes"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </Link>
-          <div>
-            <h1 className="text-xl font-bold text-text-primary">Nuevo Paciente</h1>
-            <p className="text-sm text-text-secondary">Complete la información para crear el historial clínico</p>
+        <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/pacientes"
+              className="btn-ghost btn-icon p-1.5"
+              aria-label="Volver a pacientes"
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </Link>
+            <div>
+              <h1 className="text-xl font-bold text-text-primary">Nuevo Paciente</h1>
+              <p className="text-sm text-text-secondary">Complete la información para crear el historial clínico</p>
+            </div>
           </div>
+          <ThemeToggle />
         </div>
       </header>
 
@@ -151,6 +162,71 @@ export default function NuevoPacientePage() {
                 <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <p>{serverError}</p>
               </div>
+            )}
+
+            <section className="form-section" aria-labelledby="tipo-paciente-heading">
+              <h2 id="tipo-paciente-heading" className="label mb-3">Tipo de paciente</h2>
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-bg-tertiary p-1.5" role="group" aria-labelledby="tipo-paciente-heading">
+                {([
+                  ['ADULTO', 'Adulto'],
+                  ['ADOLESCENTE', 'Adolescente'],
+                  ['NINO', 'Niño'],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setValue('tipoPaciente', value, { shouldDirty: true, shouldValidate: true })}
+                    aria-pressed={tipoPaciente === value}
+                    className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      tipoPaciente === value
+                        ? 'bg-bg-primary text-brand-700 dark:text-brand-300 shadow-sm'
+                        : 'text-text-secondary hover:bg-bg-primary/70'
+                    }`}
+                    disabled={isSubmitting}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {esMenor && (
+              <section className="form-section space-y-4" aria-label="Información del paciente menor">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <label htmlFor="nombreMadre" className="label">Nombre de la madre</label>
+                    <input {...register('nombreMadre')} id="nombreMadre" type="text" placeholder="Nombre de la madre" className="input" disabled={isSubmitting} />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="nombrePadre" className="label">Nombre del padre</label>
+                    <input {...register('nombrePadre')} id="nombrePadre" type="text" placeholder="Nombre del padre" className="input" disabled={isSubmitting} />
+                  </div>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="observacionPadresPrimeraConsulta" className="label">Observación de los padres (primera consulta)</label>
+                  <textarea
+                    {...register('observacionPadresPrimeraConsulta')}
+                    id="observacionPadresPrimeraConsulta"
+                    rows={5}
+                    maxLength={10000}
+                    className="input resize-y"
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="primeraConsultaMenor" className="label">
+                    Primera consulta con el {tipoPaciente === 'NINO' ? 'niño' : 'adolescente'}
+                  </label>
+                  <textarea
+                    {...register('primeraConsultaMenor')}
+                    id="primeraConsultaMenor"
+                    rows={5}
+                    maxLength={10000}
+                    className="input resize-y"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </section>
             )}
 
             <div className="form-section">
@@ -272,19 +348,6 @@ export default function NuevoPacientePage() {
                     <option value="Viudo/a">Viudo/a</option>
                     <option value="Prefiero no decirlo">Prefiero no decirlo</option>
                   </select>
-                  <p className="field-hint">Opcional</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <label htmlFor="nombrePadre" className="label">Nombre del padre</label>
-                  <input {...register('nombrePadre')} id="nombrePadre" type="text" placeholder="Nombre del padre" className="input" disabled={isSubmitting} />
-                  <p className="field-hint">Opcional</p>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="nombreMadre" className="label">Nombre de la madre</label>
-                  <input {...register('nombreMadre')} id="nombreMadre" type="text" placeholder="Nombre de la madre" className="input" disabled={isSubmitting} />
                   <p className="field-hint">Opcional</p>
                 </div>
               </div>

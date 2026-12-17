@@ -82,9 +82,9 @@ export function GenogramaUploader({ pacienteId, path }: GenogramaUploaderProps) 
 
       {previewUrl ? (
         <div className="space-y-3">
-          <button type="button" onClick={() => setShowPreview(true)} className="block w-full overflow-hidden rounded-xl border border-border-default bg-bg-tertiary" aria-label="Ampliar genograma">
+          <button type="button" onClick={() => setShowPreview(true)} className="block w-full overflow-hidden rounded-xl border border-border-default bg-bg-tertiary dark:bg-slate-100" aria-label="Ampliar genograma">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={previewUrl} alt="Genograma del paciente" className="max-h-72 w-full object-contain" />
+            <img src={previewUrl} alt="Genograma del paciente" className="max-h-72 w-full bg-slate-100 object-contain" />
           </button>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setShowPreview(true)} className="btn-secondary">
@@ -112,9 +112,9 @@ export function GenogramaUploader({ pacienteId, path }: GenogramaUploaderProps) 
             const file = event.dataTransfer.files[0];
             if (file) void uploadFile(file);
           }}
-          className={`w-full min-h-44 rounded-xl border-2 border-dashed p-8 flex flex-col items-center justify-center gap-3 transition-colors ${dragging ? 'border-brand-500 bg-brand-50' : 'border-border-default bg-bg-secondary'}`}
+          className={`w-full min-h-44 rounded-xl border-2 border-dashed p-8 flex flex-col items-center justify-center gap-3 transition-colors ${dragging ? 'border-brand-500 bg-brand-50 dark:bg-brand-950' : 'border-border-default bg-bg-secondary'}`}
         >
-          {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-brand-600" aria-hidden="true" /> : <ImageIcon className="h-8 w-8 text-brand-600" aria-hidden="true" />}
+          {isUploading ? <Loader2 className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-300" aria-hidden="true" /> : <ImageIcon className="h-8 w-8 text-brand-600 dark:text-brand-300" aria-hidden="true" />}
           <span className="font-medium text-text-primary">Arrastrá una imagen aquí o seleccionala</span>
           <span className="text-sm text-text-muted">JPG, PNG o WebP · máximo 10 MB · también podés pegarla con Ctrl+V</span>
         </button>
@@ -138,7 +138,7 @@ export function GenogramaUploader({ pacienteId, path }: GenogramaUploaderProps) 
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={previewUrl} alt="Vista ampliada del genograma" className="max-h-full max-w-full rounded-xl object-contain" />
+          <img src={previewUrl} alt="Vista ampliada del genograma" className="max-h-full max-w-full rounded-xl bg-slate-100 object-contain" />
         </div>
       )}
     </section>

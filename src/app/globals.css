@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
     /* Brand Colors (indigo + violet accent) */
     --color-brand-50: #eef2ff;
     --color-brand-100: #e0e7ff;
@@ -85,38 +87,40 @@
   }
 
   .dark {
+    color-scheme: dark;
+
     /* Semantic Colors - Dark */
-    --color-bg-primary: #09090b;
-    --color-bg-secondary: #18181b;
-    --color-bg-tertiary: #27272a;
-    --color-bg-inverse: #fafafa;
+    --color-bg-primary: #111827;
+    --color-bg-secondary: #1f2937;
+    --color-bg-tertiary: #2b3648;
+    --color-bg-inverse: #e5e7eb;
 
-    --color-border-subtle: #27272a;
-    --color-border-default: #3f3f46;
-    --color-border-focus: #818cf8;
-    --color-border-inverse: #e4e4e7;
+    --color-border-subtle: #374151;
+    --color-border-default: #4b5563;
+    --color-border-focus: #a5b4fc;
+    --color-border-inverse: #d1d5db;
 
-    --color-text-primary: #fafafa;
-    --color-text-secondary: #d4d4d8;
-    --color-text-muted: #71717a;
-    --color-text-inverse: #09090b;
+    --color-text-primary: #e5e7eb;
+    --color-text-secondary: #cbd5e1;
+    --color-text-muted: #9ca3af;
+    --color-text-inverse: #111827;
 
     /* Status Colors - Dark */
-    --color-success-bg: #022c22;
-    --color-success-text: #6ee7b7;
-    --color-success-border: #065f46;
+    --color-success-bg: #17392f;
+    --color-success-text: #86efac;
+    --color-success-border: #2d6a53;
 
-    --color-warning-bg: #451a03;
+    --color-warning-bg: #3f331c;
     --color-warning-text: #fcd34d;
-    --color-warning-border: #92400e;
+    --color-warning-border: #806424;
 
-    --color-error-bg: #450a0a;
+    --color-error-bg: #3e252a;
     --color-error-text: #fca5a5;
-    --color-error-border: #b91c1c;
+    --color-error-border: #74343c;
 
-    --color-info-bg: #1e1b4b;
+    --color-info-bg: #262c4a;
     --color-info-text: #c7d2fe;
-    --color-info-border: #3730a3;
+    --color-info-border: #4a548b;
 
     --shadow-brand: 0 8px 24px -6px rgb(99 102 241 / 0.35);
   }
@@ -143,6 +147,10 @@
   }
   .dark body {
     background-image: radial-gradient(60rem 30rem at 50% -10rem, rgb(99 102 241 / 0.12), transparent 70%);
+  }
+
+  .ProseMirror {
+    caret-color: var(--color-text-primary);
   }
 
   /* Focus visible para accesibilidad */

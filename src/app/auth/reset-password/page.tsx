@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { Loader2, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
@@ -37,6 +38,9 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-12">
+      <div className="fixed right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
       <form onSubmit={handleSubmit} noValidate className="w-full max-w-[400px]">
         <div className="card p-6 sm:p-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-brand-600" aria-hidden="true" />
@@ -62,7 +66,7 @@ export default function ResetPasswordPage() {
           </button>
 
           <p className="mt-6 text-center text-sm text-text-secondary">
-            <a href="/login" className="font-medium text-brand-600 hover:text-brand-700 underline underline-offset-2">Volver al login</a>
+            <a href="/login" className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200 underline underline-offset-2">Volver al login</a>
           </p>
         </div>
       </form>

@@ -40,6 +40,7 @@ export async function crearPaciente(formData: PacienteFormData): Promise<ActionR
       data: {
         userId: user.id,
         nombreCompleto: validated.data.nombreCompleto.trim(),
+        tipoPaciente: validated.data.tipoPaciente,
         fechaNacimiento: validated.data.fechaNacimiento ? new Date(validated.data.fechaNacimiento) : null,
         lugarNacimiento: validated.data.lugarNacimiento?.trim() || null,
         lugarResidencia: validated.data.lugarResidencia?.trim() || null,
@@ -51,6 +52,16 @@ export async function crearPaciente(formData: PacienteFormData): Promise<ActionR
         nombreMadre: validated.data.nombreMadre?.trim() || null,
         estadoCivil: validated.data.estadoCivil?.trim() || null,
         sexo: validated.data.sexo?.trim() || null,
+        ...(validated.data.observacionPadresPrimeraConsulta?.trim() || validated.data.primeraConsultaMenor?.trim()
+          ? {
+              anamnesis: {
+                create: {
+                  observacionPadresPrimeraConsulta: validated.data.observacionPadresPrimeraConsulta?.trim() || null,
+                  primeraConsultaMenor: validated.data.primeraConsultaMenor?.trim() || null,
+                },
+              },
+            }
+          : {}),
       },
       select: { id: true },
     });
@@ -88,6 +99,7 @@ export async function actualizarPaciente(formData: PacienteFormData & { id: stri
       where: { id: paciente.id },
       data: {
         nombreCompleto: validated.data.nombreCompleto.trim(),
+        tipoPaciente: validated.data.tipoPaciente,
         fechaNacimiento: validated.data.fechaNacimiento ? new Date(validated.data.fechaNacimiento) : null,
         lugarNacimiento: validated.data.lugarNacimiento?.trim() || null,
         lugarResidencia: validated.data.lugarResidencia?.trim() || null,
@@ -95,8 +107,12 @@ export async function actualizarPaciente(formData: PacienteFormData & { id: stri
         religion: validated.data.religion?.trim() || null,
         telefono: validated.data.telefono?.trim() || null,
         motivoConsulta: validated.data.motivoConsulta?.trim() || null,
-        nombrePadre: validated.data.nombrePadre?.trim() || null,
-        nombreMadre: validated.data.nombreMadre?.trim() || null,
+        ...(validated.data.nombrePadre !== undefined
+          ? { nombrePadre: validated.data.nombrePadre.trim() || null }
+          : {}),
+        ...(validated.data.nombreMadre !== undefined
+          ? { nombreMadre: validated.data.nombreMadre.trim() || null }
+          : {}),
         estadoCivil: validated.data.estadoCivil?.trim() || null,
         sexo: validated.data.sexo?.trim() || null,
       },
@@ -136,13 +152,15 @@ export async function actualizarDatosPaciente(pacienteId: string, data: Paciente
         where: { pacienteId: paciente.id },
         create: {
           pacienteId: paciente.id,
-          antecedentesPropios: validated.data.antecedentesPropios?.trim() || null,
-          antecedentesFamiliares: validated.data.antecedentesFamiliares?.trim() || null,
+          antecedentesMedicos: validated.data.antecedentesMedicos?.trim() || null,
+          observacionPadresPrimeraConsulta: validated.data.observacionPadresPrimeraConsulta?.trim() || null,
+          primeraConsultaMenor: validated.data.primeraConsultaMenor?.trim() || null,
           historiaVital: validated.data.historiaVital,
         },
         update: {
-          antecedentesPropios: validated.data.antecedentesPropios?.trim() || null,
-          antecedentesFamiliares: validated.data.antecedentesFamiliares?.trim() || null,
+          antecedentesMedicos: validated.data.antecedentesMedicos?.trim() || null,
+          observacionPadresPrimeraConsulta: validated.data.observacionPadresPrimeraConsulta?.trim() || null,
+          primeraConsultaMenor: validated.data.primeraConsultaMenor?.trim() || null,
           historiaVital: validated.data.historiaVital,
         },
       });
@@ -338,6 +356,7 @@ export async function archivarPaciente(id: string): Promise<ActionResult<null>> 
 export async function obtenerPacientePorId(id: string): Promise<ActionResult<{
   id: string;
   nombreCompleto: string;
+  tipoPaciente: 'ADULTO' | 'ADOLESCENTE' | 'NINO';
   fechaNacimiento: Date | null;
   lugarNacimiento: string | null;
   lugarResidencia: string | null;
@@ -351,8 +370,11 @@ export async function obtenerPacientePorId(id: string): Promise<ActionResult<{
   sexo: string | null;
   createdAt: Date;
   anamnesis: {
+    antecedentesMedicos: string | null;
     antecedentesPropios: string | null;
     antecedentesFamiliares: string | null;
+    observacionPadresPrimeraConsulta: string | null;
+    primeraConsultaMenor: string | null;
     genogramaPath: string | null;
     historiaVital: unknown;
   } | null;
@@ -381,6 +403,7 @@ export async function obtenerPacientePorId(id: string): Promise<ActionResult<{
       select: {
         id: true,
         nombreCompleto: true,
+        tipoPaciente: true,
         fechaNacimiento: true,
         lugarNacimiento: true,
         lugarResidencia: true,
@@ -395,8 +418,11 @@ export async function obtenerPacientePorId(id: string): Promise<ActionResult<{
         createdAt: true,
         anamnesis: {
           select: {
+            antecedentesMedicos: true,
             antecedentesPropios: true,
             antecedentesFamiliares: true,
+            observacionPadresPrimeraConsulta: true,
+            primeraConsultaMenor: true,
             genogramaPath: true,
             historiaVital: true,
           },

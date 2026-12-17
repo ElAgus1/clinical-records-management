@@ -25,7 +25,7 @@ export function RichTextEditor({ value, onChange, error, disabled }: RichTextEdi
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none min-h-[150px] p-3 focus:outline-none bg-bg-secondary border border-border-default rounded-lg transition-all duration-fast ${error ? 'border-error-border ring-1 ring-error-border' : 'focus:border-brand-500 focus:ring-1 focus:ring-brand-500'} ${disabled ? 'bg-bg-tertiary opacity-60 cursor-not-allowed' : ''}`,
+        class: `prose prose-sm dark:prose-invert max-w-none min-h-[150px] p-3 focus:outline-none bg-bg-secondary border border-border-default rounded-lg transition-all duration-fast ${error ? 'border-error-border ring-1 ring-error-border' : 'focus:border-brand-500 focus:ring-1 focus:ring-brand-500'} ${disabled ? 'bg-bg-tertiary opacity-60 cursor-not-allowed' : ''}`,
       },
     },
   });

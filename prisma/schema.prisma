@@ -9,24 +9,31 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum TipoPaciente {
+  ADULTO
+  ADOLESCENTE
+  NINO
+}
+
 model Paciente {
-  id              String     @id @default(uuid())
+  id              String       @id @default(uuid())
   userId          String?
   nombreCompleto  String
+  tipoPaciente    TipoPaciente @default(ADULTO)
   fechaNacimiento DateTime?
   lugarNacimiento String?
   lugarResidencia String?
   profesion       String?
   religion        String?
   telefono        String?
-  motivoConsulta  String?    @db.Text
+  motivoConsulta  String?      @db.Text
   nombrePadre     String?
   nombreMadre     String?
   estadoCivil     String?
   sexo            String?
-  archivado       Boolean    @default(false)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  archivado       Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
   sesiones        Sesion[]
   citas           Cita[]
   anamnesis       Anamnesis?
@@ -38,15 +45,18 @@ model Paciente {
 }
 
 model Anamnesis {
-  id                     String   @id @default(uuid())
-  pacienteId             String   @unique
-  antecedentesPropios    String?  @db.Text
-  antecedentesFamiliares String?  @db.Text
-  genogramaPath          String?
-  historiaVital          Json?
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
-  paciente               Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  id                               String   @id @default(uuid())
+  pacienteId                       String   @unique
+  antecedentesMedicos              String?  @db.Text
+  antecedentesPropios              String?  @db.Text
+  antecedentesFamiliares           String?  @db.Text
+  observacionPadresPrimeraConsulta String?  @db.Text
+  primeraConsultaMenor             String?  @db.Text
+  genogramaPath                    String?
+  historiaVital                    Json?
+  createdAt                        DateTime @default(now())
+  updatedAt                        DateTime @updatedAt
+  paciente                         Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
 
   @@index([pacienteId])
 }

@@ -5,6 +5,7 @@ import { Plus, Search, Filter, Users, Phone, FileText, Calendar, MoreHorizontal,
 import { obtenerPacientes } from '@/app/actions';
 import { getAuthenticatedUser } from '@/lib/supabase/auth';
 import RetryButton from './retry-button';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -86,7 +87,7 @@ function PacientesList({ initialData }: PacientesListProps) {
               <div className="flex-1 min-w-0">
                 <h3
                   id={`patient-name-${paciente.id}`}
-                  className="text-text-primary font-semibold text-base truncate group-hover:text-brand-600 transition-colors"
+                  className="text-text-primary font-semibold text-base truncate group-hover:text-brand-600 dark:group-hover:text-brand-300 transition-colors"
                 >
                   {paciente.nombreCompleto}
                 </h3>
@@ -198,13 +199,16 @@ export default async function PacientesPage({
             <h1 className="text-3xl font-bold text-text-primary tracking-tight">Pacientes</h1>
             <p className="text-text-secondary mt-1">Gestiona el historial clínico de tus pacientes</p>
           </div>
-          <Link
-            href="/pacientes/nuevo"
-            className="btn-primary btn-lg whitespace-nowrap"
-          >
-            <Plus className="h-5 w-5" aria-hidden="true" />
-            Nuevo Paciente
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/pacientes/nuevo"
+              className="btn-primary btn-lg flex-1 whitespace-nowrap sm:flex-none"
+            >
+              <Plus className="h-5 w-5" aria-hidden="true" />
+              Nuevo Paciente
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">

@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import { Eye, EyeOff, Loader2, Shield } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function UpdatePasswordPage() {
   const router = useRouter();
@@ -44,6 +45,9 @@ export default function UpdatePasswordPage() {
 
   return (
     <main className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-12">
+      <div className="fixed right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
       <form onSubmit={handleSubmit} noValidate className="w-full max-w-[400px]">
         <div className="card p-6 sm:p-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-brand-600" aria-hidden="true" />

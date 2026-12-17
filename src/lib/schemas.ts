@@ -1,7 +1,10 @@
 // src/lib/schemas.ts
 import { z } from 'zod';
 
+export const tipoPacienteSchema = z.enum(['ADULTO', 'ADOLESCENTE', 'NINO']);
+
 export const pacienteSchema = z.object({
+  tipoPaciente: tipoPacienteSchema,
   nombreCompleto: z
     .string()
     .min(2, 'El nombre debe tener al menos 2 caracteres')
@@ -43,6 +46,8 @@ export const pacienteSchema = z.object({
     .max(120, 'El nombre no puede exceder 120 caracteres')
     .optional()
     .or(z.literal('')),
+  observacionPadresPrimeraConsulta: z.string().max(10000).optional().or(z.literal('')),
+  primeraConsultaMenor: z.string().max(10000).optional().or(z.literal('')),
   estadoCivil: z
     .string()
     .max(50, 'El estado civil no puede exceder 50 caracteres')
@@ -62,8 +67,11 @@ const biografiaEtapaSchema = z.object({
 });
 
 export const anamnesisSchema = z.object({
+  antecedentesMedicos: z.string().max(10000).optional().or(z.literal('')),
   antecedentesPropios: z.string().max(10000).optional().or(z.literal('')),
   antecedentesFamiliares: z.string().max(10000).optional().or(z.literal('')),
+  observacionPadresPrimeraConsulta: z.string().max(10000).optional().or(z.literal('')),
+  primeraConsultaMenor: z.string().max(10000).optional().or(z.literal('')),
   historiaVital: z.object({
     primaria: biografiaEtapaSchema,
     secundario: biografiaEtapaSchema,
@@ -94,6 +102,7 @@ export const citaSchema = z.object({
 });
 
 export type PacienteFormData = z.infer<typeof pacienteSchema>;
+export type TipoPaciente = z.infer<typeof tipoPacienteSchema>;
 export type AnamnesisFormData = z.infer<typeof anamnesisSchema>;
 export type SesionFormData = z.infer<typeof sesionSchema>;
 export type CitaFormData = z.infer<typeof citaSchema>;

@@ -4,6 +4,7 @@ import { Suspense, useState, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Loader2, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 function LoginContent() {
   const router = useRouter();
@@ -182,13 +183,13 @@ function LoginContent() {
 
           <p className="mt-6 text-center text-sm text-text-secondary">
             ¿Todavía no tenés una cuenta?{' '}
-            <a href="/signup" className="font-medium text-brand-600 hover:text-brand-700 underline underline-offset-2 transition-colors">
+            <a href="/signup" className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200 underline underline-offset-2 transition-colors">
               Crear una cuenta
             </a>
           </p>
 
           <p className="mt-6 text-center text-sm text-text-muted">
-            <a href="/auth/reset-password" className="text-brand-600 hover:text-brand-700 underline underline-offset-2 transition-colors">
+            <a href="/auth/reset-password" className="text-brand-600 hover:text-brand-700 dark:text-brand-300 dark:hover:text-brand-200 underline underline-offset-2 transition-colors">
               ¿Olvidaste tu contraseña?
             </a>
           </p>
@@ -217,8 +218,13 @@ function LoginFallback() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<LoginFallback />}>
-      <LoginContent />
-    </Suspense>
+    <>
+      <div className="fixed right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
+      <Suspense fallback={<LoginFallback />}>
+        <LoginContent />
+      </Suspense>
+    </>
   );
 }
