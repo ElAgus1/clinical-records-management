@@ -13,12 +13,13 @@
 
 | Token | Light | Dark | Usage |
 |-------|-------|------|-------|
-| `--color-brand-50` | `#f0fdfa` | `#0f2e2a` | Subtle backgrounds |
-| `--color-brand-100` | `#ccfbf1` | `#0d3d36` | Hover states |
-| `--color-brand-500` | `#14b8a6` | `#2dd4bf` | Primary actions, links |
-| `--color-brand-600` | `#0d9488` | `#14b8a6` | Primary buttons, active |
-| `--color-brand-700` | `#0f766e` | `#0d9488` | Hover primary |
-| `--color-brand-900` | `#134e4a` | `#ccfbf1` | Text on brand bg |
+| `--color-brand-50` | `#f6f3ee` | `#f6f3ee` | Subtle backgrounds |
+| `--color-brand-100` | `#eee7dc` | `#eee7dc` | Hover states |
+| `--color-brand-500` | `#8b6b4a` | `#8b6b4a` | Primary actions, links |
+| `--color-brand-600` | `#72543a` | `#72543a` | Primary buttons, active |
+| `--color-brand-700` | `#5d4430` | `#5d4430` | Hover primary |
+| `--color-brand-900` | `#38291f` | `#38291f` | Text on brand bg |
+| `--color-accent` | `#b7d4b8` | `#b7d4b8` | Pastel green accents |
 
 ### Semantic Colors
 
