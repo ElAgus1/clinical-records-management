@@ -4,6 +4,10 @@
 
 ALTER TABLE "Paciente" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Sesion" ENABLE ROW LEVEL SECURITY;
+-- Cita y Anamnesis quedan sin políticas: bloqueadas por defecto en la Data API
+-- (solo accesibles desde el servidor vía Prisma).
+ALTER TABLE "Cita" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Anamnesis" ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "pacientes_select_own" ON "Paciente";
 DROP POLICY IF EXISTS "pacientes_insert_own" ON "Paciente";
